@@ -72,6 +72,17 @@ We want humans to use this project to practice their skills. Reverse engineering
 
 Our policy is based off [Zig's](https://ziglang.org/code-of-conduct/)
 
+### Modding
+
+Mods are the heart pieces of all Sonic games, so we like to see people getting creative with them.
+
+If you want to create mods of any kind, please fork the project, do not just reupload the code without forking it.
+
+If you want to respect our work, do **not** do mods, code conversions or anything else with this projects' code using LLMs or any other technology considered "AI".
+If you don't care and want to use AI anyway, have the common decency to be **fully** transparent about what you did with it towards the Sonic community / the gaming community at large, in trailers, video descriptions, forum posts, etc.
+
+If you are not respectful towards a (game) community, it will probably call you out for it, so always keep that in mind.
+
 ### Layout
 ```
 ├── asm
