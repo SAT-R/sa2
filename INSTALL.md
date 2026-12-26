@@ -22,7 +22,7 @@ sudo apt install mkisofs
 #### On MacOS
 
 ```bash
-brew install libpng sdl2 mingw-w64 arm-none-eabi-gcc
+brew install libpng pkg-config sdl2 mingw-w64 arm-none-eabi-gcc
 
 # Optional, if you want to compile for the PS2 you'll need
 brew install cdrtools

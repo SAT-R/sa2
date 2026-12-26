@@ -44,22 +44,19 @@
 #include "constants/sa2/tilemaps.h"
 
 typedef struct {
-    // Possibly an array of ui elements?
-    Background unk0;
-    Background unk40;
-    Background introSonicLogo;
+    Background bg0;
+    Background bg1;
+    Background bg2;
 
-    // Dunno what these are yet
-    Sprite unkC0;
-    Sprite unkF0;
+    Sprite copyrightText;
+    Sprite pressStartText;
 
     Sprite menuItems[6];
 
-    // Used
-    Sprite unk240;
+    // unused
+    Sprite japanesePressStartText;
 
-    // fade s
-    ScreenFade unk270;
+    ScreenFade fade;
 
     BgPaletteEffectState bgEffect;
 
@@ -68,8 +65,8 @@ typedef struct {
     BgAffineReg wavesAffineBuf[DISPLAY_HEIGHT];
     u16 wavesTransformY[DISPLAY_HEIGHT];
 
-    u16 unkF34;
-    u16 unkF36;
+    u16 qWavesCameraHeight;
+    u16 wavesValueUnused;
     u16 wavesTopOffset;
 
     s16 qWaveBgAffineYOffset;
@@ -81,8 +78,7 @@ typedef struct {
     u16 startScreenTimer;
     u8 menuCursor;
 
-    u8 unkF43;
-    u16 unkF44[16];
+    u16 unusedBuffer[16];
 } TitleScreen; /* size 0xF64 */
 
 typedef struct {
@@ -247,7 +243,7 @@ static const TileInfo sMenuTiles[] = {
     { 0x28, SA2_ANIM_SOME_JAPANESE_TXT, SA2_ANIM_VARIANT_SOME_JAPANESE_TXT_7 },
 };
 
-static const ColorRaw sWavesBrightnessPalette[] = INCPAL("graphics/sa2/title_screen__waves_brightness.pal");
+const ColorRaw sWavesBrightnessPalette[] = INCPAL("graphics/sa2/title_screen__waves_brightness.pal");
 
 // Each value is scan line which the brightness should be increased
 // 0 being top 160 being bottom
@@ -304,8 +300,8 @@ void CreateTitleScreen(void)
     t = TaskCreate(Task_IntroStartSegaLogoAnim, sizeof(TitleScreen), 0x1000, 0, NULL);
     titleScreen = TASK_DATA(t);
 
-    titleScreen->unkF34 = Q(2);
-    titleScreen->unkF36 = Q(1);
+    titleScreen->qWavesCameraHeight = Q(2);
+    titleScreen->wavesValueUnused = Q(1);
     titleScreen->wavesTopOffset = 2;
 
     titleScreen->menuCursor = 0;
@@ -321,7 +317,7 @@ void CreateTitleScreen(void)
     for (i = 0; i < DISPLAY_HEIGHT; i++) {
         denom = Div(Q(256), (i + 1) * TILE_WIDTH);
 
-        val = Q_MUL(titleScreen->unkF34, denom);
+        val = Q_MUL(titleScreen->qWavesCameraHeight, denom);
 
         // Goes from 16384 -> 102 in an log curve \_
         titleScreen->wavesTransformPA[i] = val;
@@ -330,7 +326,7 @@ void CreateTitleScreen(void)
         titleScreen->wavesTransformY[i] = Div(Q(256), val);
     };
 
-    fade = &titleScreen->unk270;
+    fade = &titleScreen->fade;
     fade->window = SCREEN_FADE_USE_WINDOW_1;
     fade->brightness = 0;
     fade->flags = (SCREEN_FADE_FLAG_DARKEN | SCREEN_FADE_FLAG_2);
@@ -348,7 +344,7 @@ void CreateTitleScreen(void)
     bgEffect->unk36 = 0;
 
     gBgPaletteEffects.state = bgEffect;
-    gBgPaletteEffects.background = &titleScreen->unk0;
+    gBgPaletteEffects.background = &titleScreen->bg0;
 
     InitTitleScreenBackgrounds(titleScreen);
     m4aSongNumStart(MUS_INTRO);
@@ -364,9 +360,9 @@ static void CreateTitleScreenWithoutIntro(TitleScreen *titleScreen)
 
     // Size of filler between unk2B4
     // and unkDF4
-    titleScreen->unkF34 = Q(10);
+    titleScreen->qWavesCameraHeight = Q(10);
 
-    titleScreen->unkF36 = 3;
+    titleScreen->wavesValueUnused = 3;
     titleScreen->wavesTopOffset = 2;
     titleScreen->menuCursor = 0;
     titleScreen->startScreenTimer = 0;
@@ -375,8 +371,7 @@ static void CreateTitleScreenWithoutIntro(TitleScreen *titleScreen)
     titleScreen->introTransitionStep = 0;
     titleScreen->introPanUpVelocity = 1;
 
-    fade = &titleScreen->unk270;
-    fade = &titleScreen->unk270;
+    fade = &titleScreen->fade;
     fade->window = SCREEN_FADE_USE_WINDOW_1;
     fade->brightness = 0;
     fade->flags = (SCREEN_FADE_FLAG_DARKEN | SCREEN_FADE_FLAG_2);
@@ -402,7 +397,7 @@ static void CreateTitleScreenWithoutIntro(TitleScreen *titleScreen)
     gBgScrollRegs[1][0] = 8;
     gBgScrollRegs[1][1] = 512;
 
-    bg0 = &titleScreen->unk0;
+    bg0 = &titleScreen->bg0;
     bg0->graphics.dest = (void *)BG_SCREEN_ADDR(0);
     bg0->graphics.anim = 0;
     bg0->layoutVram = (void *)BG_SCREEN_ADDR(26);
@@ -432,7 +427,7 @@ static void CreateTitleScreenWithoutIntro(TitleScreen *titleScreen)
     gBldRegs.bldCnt = BLDCNT_EFFECT_NONE;
     gFlags &= ~FLAGS_8000;
 
-    config40 = &titleScreen->unk40;
+    config40 = &titleScreen->bg1;
     config40->graphics.dest = (void *)BG_SCREEN_ADDR(16);
     config40->graphics.anim = 0;
     config40->layoutVram = (void *)BG_SCREEN_ADDR(29);
@@ -452,7 +447,7 @@ static void CreateTitleScreenWithoutIntro(TitleScreen *titleScreen)
 
     m4aSongNumStart(MUS_TITLE_FANFARE);
 
-    UpdateScreenFade(&titleScreen->unk270);
+    UpdateScreenFade(&titleScreen->fade);
 }
 
 // Maybe create background sprites
@@ -479,7 +474,7 @@ static void InitTitleScreenBackgrounds(TitleScreen *titleScreen)
     gBgScrollRegs[0][0] = 0;
     gBgScrollRegs[0][1] = 0;
 
-    bg80 = &titleScreen->introSonicLogo;
+    bg80 = &titleScreen->bg2;
 
     bg80->graphics.dest = (void *)BG_SCREEN_ADDR(8);
     bg80->graphics.anim = 0;
@@ -498,7 +493,7 @@ static void InitTitleScreenBackgrounds(TitleScreen *titleScreen)
 
     DrawBackground(bg80);
 
-    bg0 = &titleScreen->unk0;
+    bg0 = &titleScreen->bg0;
 
     bg0->graphics.dest = (void *)BG_SCREEN_ADDR(0);
     bg0->graphics.anim = 0;
@@ -531,7 +526,7 @@ static void InitTitleScreenUI(TitleScreen *titleScreen)
     objAddr = (void *)OBJ_VRAM0;
 
     // TODO: make these into macros maybe?
-    s = &titleScreen->unkC0;
+    s = &titleScreen->copyrightText;
 
     s->graphics.dest = objAddr;
     objAddr += (90 * TILE_SIZE_4BPP);
@@ -560,7 +555,7 @@ static void InitTitleScreenUI(TitleScreen *titleScreen)
     s->frameFlags = 0;
     UpdateSpriteAnimation(s);
 
-    s = &titleScreen->unkF0;
+    s = &titleScreen->pressStartText;
 
     s->graphics.dest = objAddr;
     objAddr += (gPressStartTiles[language].numTiles * TILE_SIZE_4BPP);
@@ -612,7 +607,7 @@ static void InitTitleScreenUI(TitleScreen *titleScreen)
         UpdateSpriteAnimation(s);
     };
 
-    s = &titleScreen->unk240;
+    s = &titleScreen->japanesePressStartText;
     s->graphics.dest = objAddr;
     s->graphics.anim = sMenuTiles[ARRAY_COUNT(sMenuTiles) - 1].anim;
     s->variant = sMenuTiles[ARRAY_COUNT(sMenuTiles) - 1].variant;
@@ -674,7 +669,7 @@ static void Task_IntroStartSonicTeamLogoAnim(void)
 
     if (titleScreen->animFrame == 1) {
         // TODO: some macro for this
-        bg = &titleScreen->introSonicLogo;
+        bg = &titleScreen->bg2;
         bg->graphics.dest = (void *)BG_SCREEN_ADDR(8);
         bg->graphics.anim = 0;
         bg->layoutVram = (void *)BG_SCREEN_ADDR(31);
@@ -753,7 +748,7 @@ static void Task_IntroStartSkyTransition(void)
     // If animation frame is 59
     // Preload the island s
     if (titleScreen->animFrame == 59) {
-        config40 = &titleScreen->unk40;
+        config40 = &titleScreen->bg1;
         config40->graphics.dest = (void *)BG_SCREEN_ADDR(16);
         config40->graphics.anim = 0;
         config40->layoutVram = (void *)BG_SCREEN_ADDR(29);
@@ -830,7 +825,7 @@ static void Task_IntroPanSkyAnim(void)
 
         gBldRegs.bldCnt = 0;
 
-        bg0 = &titleScreen->unk0;
+        bg0 = &titleScreen->bg0;
         bg0->graphics.dest = (void *)BG_SCREEN_ADDR(8);
         bg0->graphics.anim = 0;
         bg0->layoutVram = (void *)BG_SCREEN_ADDR(31);
@@ -911,7 +906,7 @@ static void Task_IntroSkyAnim(void)
 
     if (titleScreen->animFrame > 138) {
         // Init title screen background
-        bg0 = &titleScreen->unk0;
+        bg0 = &titleScreen->bg0;
 
         // Probably wrong size here (0x4000)
         DmaFill32(3, 0, (void *)VRAM, OBJ_VRAM1_SIZE);
@@ -990,7 +985,7 @@ static void Task_PressStartMenuMain(void)
 
     // Show the press start text for 2/3 of a second
     if (titleScreen->animFrame < 40) {
-        DisplaySprite(&titleScreen->unkF0);
+        DisplaySprite(&titleScreen->pressStartText);
     }
 
     titleScreen->animFrame++;
@@ -998,7 +993,7 @@ static void Task_PressStartMenuMain(void)
     if (titleScreen->animFrame > 80) {
         titleScreen->animFrame = 0;
     }
-    DisplaySprite(&titleScreen->unkC0);
+    DisplaySprite(&titleScreen->copyrightText);
 
     if (gPressedKeys & START_BUTTON) {
         m4aSongNumStart(SE_SELECT);
@@ -1022,11 +1017,11 @@ static void Task_StartPressedTransitionAnim(void)
 
     // Flash the start button
     if ((titleScreen->animFrame & 7) > 3) {
-        DisplaySprite(&titleScreen->unkF0);
+        DisplaySprite(&titleScreen->pressStartText);
     }
     titleScreen->animFrame++;
 
-    DisplaySprite(&titleScreen->unkC0);
+    DisplaySprite(&titleScreen->copyrightText);
 
     // Start showing the next menu items after 1/6 of a second (10 frames)
     if (titleScreen->animFrame == 10) {
@@ -1060,7 +1055,7 @@ static void Task_PlayModeMenuMain(void)
     TitleScreen *titleScreen = TASK_DATA(gCurTask);
     ScreenFade *fade;
 
-    DisplaySprite(&titleScreen->unkC0);
+    DisplaySprite(&titleScreen->copyrightText);
     ShowGameLogo(titleScreen);
 
     PlayModeMenuHighlightFocused(titleScreen);
@@ -1088,7 +1083,7 @@ static void Task_PlayModeMenuMain(void)
 
             gCurTask->main = Task_SinglePlayerSelectedTransitionAnim;
         } else {
-            fade = &titleScreen->unk270;
+            fade = &titleScreen->fade;
             CreateMenuItemTransition(&titleScreen->menuItems[MENU_ITEM_SINGLE_PLAYER], TRANSITION_OUT);
 
             fade->bldCnt = (BLDCNT_EFFECT_DARKEN | BLDCNT_TGT1_ALL | BLDCNT_TGT2_ALL);
@@ -1121,7 +1116,7 @@ static void Task_SinglePlayerSelectedTransitionAnim(void)
     }
     titleScreen->animFrame++;
 
-    DisplaySprite(&titleScreen->unkC0);
+    DisplaySprite(&titleScreen->copyrightText);
 
     // Allow back to be pressed during animation
     // to cancel
@@ -1209,7 +1204,7 @@ static void Task_SinglePlayerMenuMain(void)
     }
 
     if (gPressedKeys & A_BUTTON) {
-        fade = &titleScreen->unk270;
+        fade = &titleScreen->fade;
         fade->bldCnt = (BLDCNT_EFFECT_DARKEN | BLDCNT_TGT1_ALL | BLDCNT_TGT2_ALL);
         if (titleScreen->menuCursor == SinglePlayerMenuIndex(MENU_ITEM_TINY_CHAO_GARDEN)) {
             fade->bldCnt = (BLDCNT_EFFECT_LIGHTEN | BLDCNT_TGT1_ALL | BLDCNT_TGT2_ALL);
@@ -1235,7 +1230,7 @@ static void Task_HandleTitleScreenExit(void)
     Sprite *menuItem;
     u8 i;
 
-    if (UpdateScreenFade(&titleScreen->unk270) == SCREEN_FADE_COMPLETE) {
+    if (UpdateScreenFade(&titleScreen->fade) == SCREEN_FADE_COMPLETE) {
         gStageFlags = STAGE_FLAG__CLEAR;
         gCurrentLevel = LEVEL_INDEX(ZONE_1, ACT_1);
         gSelectedCharacter = CHARACTER_SONIC;
@@ -1295,7 +1290,7 @@ static void Task_HandleTitleScreenExit(void)
                     DisplaySprite(menuItem);
                 }
             }
-            DisplaySprite(&titleScreen->unkC0);
+            DisplaySprite(&titleScreen->copyrightText);
         } else {
             menuItem = &titleScreen->menuItems[SinglePlayerMenuItem(titleScreen->menuCursor)];
             menuItem->palId = 1;
@@ -1309,7 +1304,7 @@ static void Task_HandleTitleScreenExit(void)
 static void Task_ShowTitleScreenIntroSkipped(void)
 {
     TitleScreen *titleScreen = TASK_DATA(gCurTask);
-    Background *bg0 = &titleScreen->unk0;
+    Background *bg0 = &titleScreen->bg0;
     Background *config40;
 
     DmaFill32(3, 0, (void *)BG_VRAM, BG_VRAM_SIZE);
@@ -1339,7 +1334,7 @@ static void Task_ShowTitleScreenIntroSkipped(void)
     bg0->flags = BACKGROUND_FLAG_4 | BACKGROUND_FLAGS_BG_ID(2);
     DrawBackground(bg0);
 
-    config40 = &titleScreen->unk40;
+    config40 = &titleScreen->bg1;
     config40->graphics.dest = (void *)BG_SCREEN_ADDR(16);
     config40->graphics.anim = 0;
     config40->layoutVram = (void *)BG_SCREEN_ADDR(29);
@@ -1364,7 +1359,7 @@ static void Task_ShowTitleScreenIntroSkipped(void)
     gBldRegs.bldCnt = 0;
     gFlags &= ~FLAGS_8000;
 
-    UpdateScreenFade(&titleScreen->unk270);
+    UpdateScreenFade(&titleScreen->fade);
     m4aSongNumStart(MUS_TITLE_FANFARE);
 
     ShowGameLogo(titleScreen);
@@ -1378,10 +1373,10 @@ static void Task_JumpToPlayModeMenu(void)
     TitleScreen *titleScreen = TASK_DATA(gCurTask);
     PlayModeMenuHighlightFocused(titleScreen);
 
-    DisplaySprite(&titleScreen->unkC0);
+    DisplaySprite(&titleScreen->copyrightText);
     ShowGameLogo(titleScreen);
 
-    if (UpdateScreenFade(&titleScreen->unk270) == SCREEN_FADE_COMPLETE) {
+    if (UpdateScreenFade(&titleScreen->fade) == SCREEN_FADE_COMPLETE) {
         m4aSongNumStart(VOICE__ANNOUNCER__SONIC_ADVANCE_2);
         titleScreen->animFrame = 0;
         gCurTask->main = Task_PlayModeMenuMain;
@@ -1403,7 +1398,7 @@ static void Task_JumpToSinglePlayerMenu(void)
 
     ShowGameLogo(titleScreen);
 
-    if (UpdateScreenFade(&titleScreen->unk270) == SCREEN_FADE_COMPLETE) {
+    if (UpdateScreenFade(&titleScreen->fade) == SCREEN_FADE_COMPLETE) {
         m4aSongNumStart(VOICE__ANNOUNCER__SONIC_ADVANCE_2);
         titleScreen->animFrame = 0;
         gCurTask->main = Task_SinglePlayerMenuMain;
@@ -1484,13 +1479,13 @@ static void WavesBackgroundAnim(TitleScreen *titleScreen)
 
 UNUSED static void sub_808CD64(TitleScreen *titleScreen)
 {
-    u16 last = titleScreen->unkF44[6];
-    titleScreen->unkF44[6] = titleScreen->unkF44[5];
-    titleScreen->unkF44[5] = titleScreen->unkF44[4];
-    titleScreen->unkF44[4] = titleScreen->unkF44[3];
-    titleScreen->unkF44[3] = titleScreen->unkF44[2];
-    titleScreen->unkF44[2] = titleScreen->unkF44[1];
-    titleScreen->unkF44[1] = last;
+    u16 last = titleScreen->unusedBuffer[6];
+    titleScreen->unusedBuffer[6] = titleScreen->unusedBuffer[5];
+    titleScreen->unusedBuffer[5] = titleScreen->unusedBuffer[4];
+    titleScreen->unusedBuffer[4] = titleScreen->unusedBuffer[3];
+    titleScreen->unusedBuffer[3] = titleScreen->unusedBuffer[2];
+    titleScreen->unusedBuffer[2] = titleScreen->unusedBuffer[1];
+    titleScreen->unusedBuffer[1] = last;
 }
 
 UNUSED static void sub_808CDB0(TitleScreen *titleScreen, s8 index)
@@ -1498,13 +1493,13 @@ UNUSED static void sub_808CDB0(TitleScreen *titleScreen, s8 index)
     // Might just be a the normal pallet
     u16 *pal = (u16 *)BG_PLTT + (index * 16);
 
-    titleScreen->unkF44[0] = pal[0];
-    titleScreen->unkF44[1] = pal[1];
-    titleScreen->unkF44[2] = pal[2];
-    titleScreen->unkF44[3] = pal[3];
-    titleScreen->unkF44[4] = pal[4];
-    titleScreen->unkF44[5] = pal[5];
-    titleScreen->unkF44[6] = pal[6];
+    titleScreen->unusedBuffer[0] = pal[0];
+    titleScreen->unusedBuffer[1] = pal[1];
+    titleScreen->unusedBuffer[2] = pal[2];
+    titleScreen->unusedBuffer[3] = pal[3];
+    titleScreen->unusedBuffer[4] = pal[4];
+    titleScreen->unusedBuffer[5] = pal[5];
+    titleScreen->unusedBuffer[6] = pal[6];
 }
 
 static void CreateBirdAnimation(u16 x, s16 y, u16 startStep, u16 p4, u16 p5)
@@ -1794,7 +1789,7 @@ void CreateTitleScreenAtSinglePlayerMenu(void)
 
 static void SkipIntro(TitleScreen *titleScreen)
 {
-    ScreenFade *fade = &titleScreen->unk270;
+    ScreenFade *fade = &titleScreen->fade;
     gFlags &= ~FLAGS_EXECUTE_HBLANK_COPY;
 
     fade->window = 1;
@@ -1816,10 +1811,10 @@ static void Task_ShowPressStartMenu(void)
 {
     TitleScreen *titleScreen = TASK_DATA(gCurTask);
 
-    DisplaySprite(&titleScreen->unkC0);
+    DisplaySprite(&titleScreen->copyrightText);
     ShowGameLogo(titleScreen);
 
-    if (UpdateScreenFade(&titleScreen->unk270) == SCREEN_FADE_COMPLETE) {
+    if (UpdateScreenFade(&titleScreen->fade) == SCREEN_FADE_COMPLETE) {
         m4aSongNumStart(VOICE__ANNOUNCER__SONIC_ADVANCE_2);
         titleScreen->animFrame = 0;
         gCurTask->main = Task_PressStartMenuMain;
@@ -1831,7 +1826,7 @@ static void Task_IntroStartSegaLogoAnim(void)
     TitleScreen *titleScreen = TASK_DATA(gCurTask);
     WavesBackgroundAnim(titleScreen);
 
-    if (UpdateScreenFade(&titleScreen->unk270) == SCREEN_FADE_COMPLETE) {
+    if (UpdateScreenFade(&titleScreen->fade) == SCREEN_FADE_COMPLETE) {
         gCurTask->main = Task_IntroFadeInSegaLogoAnim;
 
         gBldRegs.bldAlpha = FadeInBlend(0);
