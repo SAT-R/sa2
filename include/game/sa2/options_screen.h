@@ -24,8 +24,8 @@ struct OptionsScreenProfileData {
     // playerName
     u16 playerName[MAX_PLAYER_NAME_LENGTH];
 
-    struct TimeRecords timeRecords;
-    struct MultiplayerScore multiplayerScores[10];
+    TimeRecords timeRecords;
+    MultiplayerScore multiplayerScores[10];
 
     u8 multiplayerWins;
     u8 multiplayerLoses;
@@ -35,7 +35,7 @@ struct OptionsScreenProfileData {
 };
 
 // OptionsScreen
-struct OptionsScreen {
+typedef struct {
     // profileData
     struct OptionsScreenProfileData profileData;
 
@@ -67,7 +67,7 @@ struct OptionsScreen {
     s8 initialSubMenuCursorPosition;
     s8 subMenuAnimFrame;
     s8 state;
-}; /* size 0x788 */
+} OptionsScreen; /* size 0x788 */
 
 extern void *gProfileScreenNextVramAddress;
 extern void *gProfileScreenSubMenuNextVramAddress;

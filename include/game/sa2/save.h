@@ -19,13 +19,13 @@
 typedef u16 PlayerNameChar;
 typedef u16 TimeRecord;
 
-struct TimeRecords {
+typedef struct {
     TimeRecord table[NUM_CHARACTERS][NUM_TIME_ATTACK_ZONES][ACTS_PER_ZONE][TIME_RECORDS_PER_COURSE];
-};
+} TimeRecords;
 
 #define NUM_TIME_RECORD_ROWS (NUM_TIME_ATTACK_ZONES * ACTS_PER_ZONE * NUM_CHARACTERS * TIME_RECORDS_PER_COURSE)
 
-struct MultiplayerScore {
+typedef struct {
     u32 playerId;
     PlayerNameChar playerName[MAX_PLAYER_NAME_LENGTH];
 
@@ -34,9 +34,9 @@ struct MultiplayerScore {
     u8 wins;
     u8 losses;
     u8 draws;
-};
+} MultiplayerScore;
 
-typedef struct SaveGame {
+typedef struct {
     /* 0x000 */ u32 id;
 
     /* 0x004 */ u8 difficultyLevel;
@@ -64,12 +64,12 @@ typedef struct SaveGame {
     /* 0x020 */ u16 playerName[MAX_PLAYER_NAME_LENGTH];
 
     /* 0x02C */ struct ButtonConfig buttonConfig;
-    /* 0x034 */ struct TimeRecords timeRecords;
-    /* 0x2AC */ struct MultiplayerScore multiplayerScores[NUM_MULTIPLAYER_SCORES];
+    /* 0x034 */ TimeRecords timeRecords;
+    /* 0x2AC */ MultiplayerScore multiplayerScores[NUM_MULTIPLAYER_SCORES];
     /* 0x374 */ u32 score;
 } SaveGame;
 
-extern struct SaveGame *gLoadedSaveGame;
+extern SaveGame *gLoadedSaveGame;
 
 #if ((GAME == GAME_SA1) || (GAME == GAME_SA3))
 #define LOADED_SAVE (&gLoadedSaveGame)

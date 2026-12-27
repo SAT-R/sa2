@@ -17,8 +17,8 @@
 #define MAX_SOUND_NAME_LENGTH     16
 #define NUM_SPEAKER_CONE_SECTIONS 4
 
-struct SoundTestScreen {
-    struct OptionsScreen *optionsScreen;
+typedef struct {
+    OptionsScreen *optionsScreen;
     ScreenFade fade;
     BgPaletteEffectState bgPaletteEffect;
 
@@ -72,7 +72,7 @@ struct SoundTestScreen {
 #ifdef BUG_FIX
     u8 hblankIrqIndex;
 #endif
-}; /* size 0x75C */
+} SoundTestScreen; /* size 0x75C */
 
 static void SoundTestScreenCreateUI(Task *t);
 static void SoundTestScreenInitRegistersAndBackground(Task *t);
@@ -253,10 +253,10 @@ static const u32 sBackButtonText[NUM_LANGUAGES * 3 * 2] = {
     Text(LANG_SPANISH, 10, 1037, 1, 2), Text(LANG_ITALIAN, 8, 1038, 0, 2),  Text(LANG_ITALIAN, 12, 1038, 1, 2),
 };
 
-void CreateSoundTestScreen(struct OptionsScreen *optionsScreen)
+void CreateSoundTestScreen(OptionsScreen *optionsScreen)
 {
-    Task *t = TaskCreate(Task_SoundTestScreenInOutTransition, sizeof(struct SoundTestScreen), 0x1800, TASK_x0004, SoundTestScreenOnDestroy);
-    struct SoundTestScreen *soundTestScreen = TASK_DATA(t);
+    Task *t = TaskCreate(Task_SoundTestScreenInOutTransition, sizeof(SoundTestScreen), 0x1800, TASK_x0004, SoundTestScreenOnDestroy);
+    SoundTestScreen *soundTestScreen = TASK_DATA(t);
     ScreenFade *fade;
     BgPaletteEffectState *bgPaletteEffect;
     u32 i;
@@ -313,7 +313,7 @@ void CreateSoundTestScreen(struct OptionsScreen *optionsScreen)
 
 static void SoundTestScreenCreateUI(Task *t)
 {
-    struct SoundTestScreen *soundTestScreen = TASK_DATA(t);
+    SoundTestScreen *soundTestScreen = TASK_DATA(t);
 
     Sprite *title = &soundTestScreen->title;
     Sprite *titleTrimAndControls = soundTestScreen->titleTrimAndControls;
@@ -390,7 +390,7 @@ static void SoundTestScreenCreateUI(Task *t)
 
 static void Task_SoundTestScreenMain(void)
 {
-    struct SoundTestScreen *soundTestScreen = TASK_DATA(gCurTask);
+    SoundTestScreen *soundTestScreen = TASK_DATA(gCurTask);
 
     Sprite *numberDisplayDigit = soundTestScreen->numberDisplay;
     Sprite *backControlName = &soundTestScreen->backControlName;
@@ -538,7 +538,7 @@ static void Task_SoundTestScreenMain(void)
 
 static void SoundTestScreenRenderUI(void)
 {
-    struct SoundTestScreen *soundTestScreen = TASK_DATA(gCurTask);
+    SoundTestScreen *soundTestScreen = TASK_DATA(gCurTask);
     Sprite *title = &soundTestScreen->title;
     Sprite *titleTrimAndControls = soundTestScreen->titleTrimAndControls;
     Sprite *backCountrolName = &soundTestScreen->backControlName;
@@ -699,7 +699,7 @@ static void SoundTestScreenRenderUI(void)
 
 static void Task_SoundTestScreenInOutTransition(void)
 {
-    struct SoundTestScreen *soundTestScreen = TASK_DATA(gCurTask);
+    SoundTestScreen *soundTestScreen = TASK_DATA(gCurTask);
     Sprite *idleCream = &soundTestScreen->creams[IDLE_CREAM];
 
     soundTestScreen->animFrame++;
@@ -732,7 +732,7 @@ static void Task_SoundTestScreenInOutTransition(void)
 
 static void SoundTestScreenSetCreamAnim(u8 anim)
 {
-    struct SoundTestScreen *soundTestScreen = TASK_DATA(gCurTask);
+    SoundTestScreen *soundTestScreen = TASK_DATA(gCurTask);
     Sprite *animatedCream = soundTestScreen->activeCream;
 
     switch (anim) {
@@ -787,7 +787,7 @@ static void SoundTestScreenSetCreamAnim(u8 anim)
 
 static void SoundTestScreenUpdateCreamAnim(void)
 {
-    struct SoundTestScreen *soundTestScreen = TASK_DATA(gCurTask);
+    SoundTestScreen *soundTestScreen = TASK_DATA(gCurTask);
     Sprite *animatedCream = soundTestScreen->activeCream;
 
     switch (soundTestScreen->state) {
@@ -835,7 +835,7 @@ static void SoundTestScreenUpdateCreamAnim(void)
 
 static void SoundTestScreenOnDestroy(Task *t)
 {
-    struct SoundTestScreen *soundTestScreen = TASK_DATA(t);
+    SoundTestScreen *soundTestScreen = TASK_DATA(t);
     soundTestScreen->optionsScreen->state = OPTIONS_SCREEN_STATE_ACTIVE;
 }
 
@@ -846,7 +846,7 @@ static void Task_SoundTestScreenCleanup(void)
 #ifdef BUG_FIX
     {
         // Prevent a crash related to task data being cleared on-destroy
-        struct SoundTestScreen *soundTestScreen = TASK_DATA(gCurTask);
+        SoundTestScreen *soundTestScreen = TASK_DATA(gCurTask);
         s32 i = soundTestScreen->hblankIrqIndex;
 
         for (; i + 1 < gNumHBlankIntrs; i++) {
@@ -862,7 +862,7 @@ static void Task_SoundTestScreenCleanup(void)
 
 static void SoundTestScreenInitRegistersAndBackground(Task *t)
 {
-    struct SoundTestScreen *soundTestScreen = TASK_DATA(t);
+    SoundTestScreen *soundTestScreen = TASK_DATA(t);
     gDispCnt = 0x1141;
     gBgCntRegs[0] = 0x703;
     gBgScrollRegs[0][0] = 0;
@@ -875,7 +875,7 @@ static void SoundTestScreenInitRegistersAndBackground(Task *t)
 
 static void SoundTestScreenSetNameDisplayPos(u8 unused_, s16 x, s16 y)
 {
-    struct SoundTestScreen *soundTestScreen = TASK_DATA(gCurTask);
+    SoundTestScreen *soundTestScreen = TASK_DATA(gCurTask);
     u32 i;
 
     for (i = 0; i < MAX_SOUND_NAME_LENGTH; i++) {
@@ -889,7 +889,7 @@ static void SoundTestScreenSetNameDisplayPos(u8 unused_, s16 x, s16 y)
 
 static void SoundTestScreenSetNameDisplay(u8 soundId)
 {
-    struct SoundTestScreen *soundTestScreen = TASK_DATA(gCurTask);
+    SoundTestScreen *soundTestScreen = TASK_DATA(gCurTask);
     u32 i;
     for (i = 0; i < MAX_SOUND_NAME_LENGTH; i++) {
         u8 soundTextChar = sSoundNames[soundId][i];

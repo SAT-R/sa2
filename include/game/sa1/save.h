@@ -17,7 +17,7 @@
 typedef u8 PlayerNameChar;
 typedef u32 TimeRecord;
 
-struct TimeRecords {
+TimeRecords {
     TimeRecord table[NUM_CHARACTERS][NUM_LEVEL_IDS][TIME_RECORDS_PER_COURSE];
 };
 
@@ -37,7 +37,7 @@ typedef union {
     u8 raw[sizeof(MultiplayerScoreDataSplit)];
 } MultiplayerScoreData;
 
-struct MultiplayerScore {
+MultiplayerScore {
     u32 playerId;
     MultiplayerScoreData data;
 };
@@ -47,7 +47,7 @@ struct MultiplayerScore {
 #define BTNCONFIG_NORMAL  0
 #define BTNCONFIG_REVERSE 1
 
-typedef struct SaveGame {
+typedef struct {
     /* 0x000 */ u32 security; // Save Sector Magic Number
     /* 0x004 */ s32 unk4;
     /* 0x008 */ u16 unlockedLevels[NUM_CHARACTERS];
@@ -58,8 +58,8 @@ typedef struct SaveGame {
     /* 0x01B */ u8 timeLimitDisabled;
     /* 0x01C */ u8 btnConfig;
     /* 0x01D */ u8 chaosEmeralds;
-    /* 0x020 */ struct TimeRecords timeRecords;
-    /* 0x380 */ struct MultiplayerScore multiplayerScores[NUM_MULTIPLAYER_SCORES];
+    /* 0x020 */ TimeRecords timeRecords;
+    /* 0x380 */ MultiplayerScore multiplayerScores[NUM_MULTIPLAYER_SCORES];
     /* 0x420 */ u32 unk420;
     /* 0x424 */ u8 unk424;
     /* 0x425 */ u8 unk425;
@@ -70,7 +70,7 @@ typedef struct SaveGame {
 } SaveGame; /* 0x430 */
 
 // NOTE: Not a pointer in SA1!
-extern struct SaveGame gLoadedSaveGame;
+extern SaveGame gLoadedSaveGame;
 
 #define LOADED_SAVE (&gLoadedSaveGame)
 
