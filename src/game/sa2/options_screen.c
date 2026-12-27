@@ -41,7 +41,7 @@ struct TimeRecordsScreen {
 
     struct PlayerDataMenu *playerDataMenu;
 
-    struct TimeRecords *timeRecords;
+    TimeRecords *timeRecords;
 
     Background coursesViewCharacterBackground;
     Background coursesViewCharacter;
@@ -71,7 +71,7 @@ struct LanguageScreen {
     Background unk1B0;
     ScreenFade unk1F0;
 
-    struct OptionsScreen *optionsScreen;
+    OptionsScreen *optionsScreen;
 
     s8 menuCursor;
 
@@ -121,7 +121,7 @@ struct PlayerDataMenu {
 
     ScreenFade unk150;
 
-    struct OptionsScreen *optionsScreen;
+    OptionsScreen *optionsScreen;
     s8 menuCursor;
     s8 animFrame;
 
@@ -131,7 +131,7 @@ struct PlayerDataMenu {
 }; /* size 0x164 */
 
 struct SwitchMenu {
-    struct OptionsScreen *optionsScreen;
+    OptionsScreen *optionsScreen;
     Sprite headerFooter[2];
     Sprite options[2];
     Sprite switchValueOutline;
@@ -141,7 +141,7 @@ struct SwitchMenu {
 }; /* size 0xF8 */
 
 struct ButtonConfigMenu {
-    struct OptionsScreen *optionsScreen;
+    OptionsScreen *optionsScreen;
     Sprite staticElements[6];
     Sprite buttonActions[3];
     Sprite scrollArrows[2];
@@ -160,7 +160,7 @@ struct DeleteScreen {
     Sprite optionOutline;
     Background background;
     ScreenFade unk130;
-    struct OptionsScreen *optionsScreen;
+    OptionsScreen *optionsScreen;
     s8 confirmationCursor;
     bool8 unusedUnk141;
     s8 language;
@@ -234,7 +234,7 @@ void *gProfileScreenSubMenuNextVramAddress = NULL;
 static void Task_OptionsScreenShow(void);
 static void OptionsScreenTaskDestroyHandler(Task *);
 
-static void ReadProfileData(struct OptionsScreen *);
+static void ReadProfileData(OptionsScreen *);
 
 static void Task_TimeRecordsScreenCreateTimesUI(void);
 static void TimeRecordsScreenInitRegisters(void);
@@ -356,13 +356,13 @@ static void MultiplayerRecordsScreenRenderUI(void);
 static void Task_MultiplayerRecordsScreenHandleExit(void);
 
 static void Task_OptionScreenFadeIn(void);
-static void SetupOptionScreenBackgroundsUI(struct OptionsScreen *);
+static void SetupOptionScreenBackgroundsUI(OptionsScreen *);
 
-static void CreateDifficultyMenu(struct OptionsScreen *);
-static void CreateTimeLimitMenu(struct OptionsScreen *);
+static void CreateDifficultyMenu(OptionsScreen *);
+static void CreateTimeLimitMenu(OptionsScreen *);
 
 static void Task_OptionsScreenFadeOutToLanguageScreen(void);
-static void CreateEditLanguageScreen(struct OptionsScreen *);
+static void CreateEditLanguageScreen(OptionsScreen *);
 static void Task_OptionScreenFadeOutToSoundTest(void);
 static void Task_OptionsScreenFadeOutToDeleteScreen(void);
 static void Task_PlayerDataMenuFadeOutToProfileNameScreen(void);
@@ -1176,12 +1176,12 @@ const struct UNK_080D95E8 sZoneBossTitles[NUM_LANGUAGES][7] = {
 void CreateOptionsScreen(u16 p1)
 {
     Task *t;
-    struct OptionsScreen *optionsScreen;
+    OptionsScreen *optionsScreen;
     s16 i;
 
     m4aSongNumStart(MUS_OPTIONS);
 
-    t = TaskCreate(Task_OptionsScreenShow, sizeof(struct OptionsScreen), 0x1000, TASK_x0004, OptionsScreenTaskDestroyHandler);
+    t = TaskCreate(Task_OptionsScreenShow, sizeof(OptionsScreen), 0x1000, TASK_x0004, OptionsScreenTaskDestroyHandler);
     optionsScreen = TASK_DATA(t);
 
     ReadProfileData(optionsScreen);
@@ -1214,7 +1214,7 @@ void CreateTimeAttackLevelSelectScreen(bool16 isBossView, s16 selectedCharacter,
     ReadAvailableCharacters(i, LOADED_SAVE->unlockedCharacters);
 
     timeRecordsScreen->playerDataMenu = 0;
-    timeRecordsScreen->timeRecords = EwramMalloc(sizeof(struct TimeRecords));
+    timeRecordsScreen->timeRecords = EwramMalloc(sizeof(TimeRecords));
     timeRecordsScreen->character = selectedCharacter;
     timeRecordsScreen->zone = 0;
     timeRecordsScreen->act = 0;
@@ -1238,7 +1238,7 @@ void CreateTimeAttackLevelSelectScreen(bool16 isBossView, s16 selectedCharacter,
 #endif
     }
 
-    memcpy(timeRecordsScreen->timeRecords, &LOADED_SAVE->timeRecords, sizeof(struct TimeRecords));
+    memcpy(timeRecordsScreen->timeRecords, &LOADED_SAVE->timeRecords, sizeof(TimeRecords));
 
     ResetProfileScreensVram();
 
@@ -1322,9 +1322,9 @@ void CreateNewProfileNameScreen(s16 mode)
     ProfileNameScreenCreateInputDisplayUI(profileNameScreen);
 }
 
-static void ReadProfileData(struct OptionsScreen *optionsScreen)
+static void ReadProfileData(OptionsScreen *optionsScreen)
 {
-    struct SaveGame *saveGame = LOADED_SAVE;
+    SaveGame *saveGame = LOADED_SAVE;
     struct OptionsScreenProfileData *profile = &optionsScreen->profileData;
 
     s16 i;
@@ -1381,15 +1381,15 @@ static void ReadProfileData(struct OptionsScreen *optionsScreen)
     }
 }
 
-static void StoreProfileData(struct OptionsScreen *optionsScreen)
+static void StoreProfileData(OptionsScreen *optionsScreen)
 {
-    struct SaveGame *saveGame = LOADED_SAVE;
+    SaveGame *saveGame = LOADED_SAVE;
     struct OptionsScreenProfileData *profile = &optionsScreen->profileData;
 
     memcpy(saveGame->playerName, profile->playerName, sizeof(profile->playerName));
     saveGame->timeRecords = profile->timeRecords;
 
-    memcpy(saveGame->multiplayerScores, profile->multiplayerScores, sizeof(struct MultiplayerScore));
+    memcpy(saveGame->multiplayerScores, profile->multiplayerScores, sizeof(MultiplayerScore));
 
     saveGame->multiplayerWins = profile->multiplayerWins;
     saveGame->multiplayerLoses = profile->multiplayerLoses;
@@ -1406,7 +1406,7 @@ static void StoreProfileData(struct OptionsScreen *optionsScreen)
 }
 
 // OptionsScreenInitRegistersAndFadeIn
-static void OptionsScreenInitRegisters(struct OptionsScreen *optionsScreen, s16 state)
+static void OptionsScreenInitRegisters(OptionsScreen *optionsScreen, s16 state)
 {
     ScreenFade *fade = &optionsScreen->unk774;
 
@@ -1442,7 +1442,7 @@ static void OptionsScreenInitRegisters(struct OptionsScreen *optionsScreen, s16 
     }
 }
 
-static void OptionsScreenCreateUI(struct OptionsScreen *optionsScreen, s16 state)
+static void OptionsScreenCreateUI(OptionsScreen *optionsScreen, s16 state)
 {
     u8 language = optionsScreen->language;
 
@@ -1567,7 +1567,7 @@ static void OptionsScreenCreateUI(struct OptionsScreen *optionsScreen, s16 state
 
 static void Task_OptionsScreenMain(void)
 {
-    struct OptionsScreen *optionsScreen = TASK_DATA(gCurTask);
+    OptionsScreen *optionsScreen = TASK_DATA(gCurTask);
 
     OptionsScreenRenderUI();
 
@@ -1637,7 +1637,7 @@ static void Task_OptionsScreenMain(void)
     }
 }
 
-static inline void NextMenuCursorAnimFrame(struct OptionsScreen *optionsScreen, s8 subMenuAnimPos)
+static inline void NextMenuCursorAnimFrame(OptionsScreen *optionsScreen, s8 subMenuAnimPos)
 {
     s16 baseXPos;
     Sprite *item;
@@ -1669,7 +1669,7 @@ static inline void NextMenuCursorAnimFrame(struct OptionsScreen *optionsScreen, 
     gBgScrollRegs[2][0] = baseXPos;
 }
 
-static inline void PrevMenuCursorAnimFrame(struct OptionsScreen *optionsScreen, s8 baseXPos)
+static inline void PrevMenuCursorAnimFrame(OptionsScreen *optionsScreen, s8 baseXPos)
 {
     Sprite *item = &optionsScreen->menuItems[optionsScreen->prevCursorPosition];
 
@@ -1694,7 +1694,7 @@ static inline void PrevMenuCursorAnimFrame(struct OptionsScreen *optionsScreen, 
 
 static void Task_OptionsScreenMenuCursorMoveAnim(void)
 {
-    struct OptionsScreen *optionsScreen = TASK_DATA(gCurTask);
+    OptionsScreen *optionsScreen = TASK_DATA(gCurTask);
     s16 animFrame = optionsScreen->subMenuAnimFrame;
 
     NextMenuCursorAnimFrame(optionsScreen, sMenuCursorMoveAnims[OPTIONS_SCREEN_NEXT_CURSOR_MOVE_ANIMS][animFrame]);
@@ -1707,7 +1707,7 @@ static void Task_OptionsScreenMenuCursorMoveAnim(void)
     }
 }
 
-static inline void SubMenuAnimFrame(struct OptionsScreen *optionsScreen, const s16 *animFrames)
+static inline void SubMenuAnimFrame(OptionsScreen *optionsScreen, const s16 *animFrames)
 {
     s16 baseXPos = optionsScreen->subMenuXPos = animFrames[optionsScreen->subMenuAnimFrame];
     Sprite *item = &optionsScreen->menuItems[optionsScreen->menuCursor];
@@ -1737,7 +1737,7 @@ static inline void SubMenuAnimFrame(struct OptionsScreen *optionsScreen, const s
 
 static void Task_OptionsScreenSubMenuOpenAnim(void)
 {
-    struct OptionsScreen *optionsScreen = TASK_DATA(gCurTask);
+    OptionsScreen *optionsScreen = TASK_DATA(gCurTask);
 
     SubMenuAnimFrame(optionsScreen, sSubMenuOpenAnim);
     OptionsScreenRenderUI();
@@ -1750,7 +1750,7 @@ static void Task_OptionsScreenSubMenuOpenAnim(void)
 
 static void Task_OptionsScreenSubMenuCloseAnim(void)
 {
-    struct OptionsScreen *optionsScreen = TASK_DATA(gCurTask);
+    OptionsScreen *optionsScreen = TASK_DATA(gCurTask);
 
     SubMenuAnimFrame(optionsScreen, sSubMenuCloseAnim);
     OptionsScreenRenderUI();
@@ -1763,7 +1763,7 @@ static void Task_OptionsScreenSubMenuCloseAnim(void)
 
 static void Task_OptionsScreenWaitForLanguageScreenExit(void)
 {
-    struct OptionsScreen *optionsScreen = TASK_DATA(gCurTask);
+    OptionsScreen *optionsScreen = TASK_DATA(gCurTask);
     ScreenFade *fade = &optionsScreen->unk774;
 
     if (optionsScreen->state != OPTIONS_SCREEN_STATE_ACTIVE) {
@@ -1788,7 +1788,7 @@ static void Task_OptionsScreenWaitForLanguageScreenExit(void)
 
 static void Task_OptionsScreenWaitForSoundTestExit(void)
 {
-    struct OptionsScreen *optionsScreen = TASK_DATA(gCurTask);
+    OptionsScreen *optionsScreen = TASK_DATA(gCurTask);
     ScreenFade *fade = &optionsScreen->unk774;
 
     if (optionsScreen->state != OPTIONS_SCREEN_STATE_ACTIVE) {
@@ -1814,7 +1814,7 @@ static void Task_OptionsScreenWaitForSoundTestExit(void)
 
 static void Task_OptionsScreenWaitForDeleteScreenExit(void)
 {
-    struct OptionsScreen *optionsScreen = TASK_DATA(gCurTask);
+    OptionsScreen *optionsScreen = TASK_DATA(gCurTask);
     ScreenFade *fade = &optionsScreen->unk774;
     u8 language = optionsScreen->language;
 
@@ -1851,7 +1851,7 @@ static void Task_OptionsScreenWaitForDeleteScreenExit(void)
 
 static void OptionsScreenRenderUI(void)
 {
-    struct OptionsScreen *optionsScreen = TASK_DATA(gCurTask);
+    OptionsScreen *optionsScreen = TASK_DATA(gCurTask);
     Sprite *title = &optionsScreen->title;
     Sprite *menuItem = optionsScreen->menuItems;
     Sprite *metaItem = optionsScreen->metaItems;
@@ -1875,7 +1875,7 @@ static void OptionsScreenRenderUI(void)
     }
 }
 
-static void CreatePlayerDataMenu(struct OptionsScreen *optionsScreen)
+static void CreatePlayerDataMenu(OptionsScreen *optionsScreen)
 {
     Task *t = TaskCreate(Task_PlayerDataMenuOpenAnimWait, sizeof(struct PlayerDataMenu), 0x2000, TASK_x0004, NULL);
     struct PlayerDataMenu *playerDataMenu = TASK_DATA(t);
@@ -1965,7 +1965,7 @@ static void Task_PlayerDataMenuMain(void)
     struct PlayerDataMenu *playerDataMenu = TASK_DATA(gCurTask);
     Sprite *menuItem = playerDataMenu->menuItems;
     Sprite *menuItemOutline = &playerDataMenu->menuItemOutline;
-    struct OptionsScreen *optionsScreen = playerDataMenu->optionsScreen;
+    OptionsScreen *optionsScreen = playerDataMenu->optionsScreen;
     s16 i;
 
     if (gRepeatedKeys & (DPAD_UP | DPAD_DOWN)) {
@@ -2052,7 +2052,7 @@ static void Task_PlayerDataMenuCloseAnim(void)
 
 static inline void OptionsScreenRecreateUIForPlayerDataMenu(struct PlayerDataMenu *playerDataMenu, ScreenFade *fade)
 {
-    struct OptionsScreen *optionsScreen;
+    OptionsScreen *optionsScreen;
 
     ResetProfileScreensVram();
 
@@ -2196,7 +2196,7 @@ static void Task_DifficultyMenuMain(void)
     struct SwitchMenu *difficultyMenu = TASK_DATA(gCurTask);
     Sprite *difficultyOption = difficultyMenu->options;
     Sprite *switchValueOutline = &difficultyMenu->switchValueOutline;
-    struct OptionsScreen *optionsScreen = difficultyMenu->optionsScreen;
+    OptionsScreen *optionsScreen = difficultyMenu->optionsScreen;
 
     s16 baseXPos = optionsScreen->subMenuXPos;
     s16 language = difficultyMenu->language;
@@ -2340,7 +2340,7 @@ static void Task_TimeLimitMenuMain(void)
     struct SwitchMenu *timeLimitMenu = TASK_DATA(gCurTask);
     Sprite *timeLimitOption = timeLimitMenu->options;
     Sprite *switchValueOutline = &timeLimitMenu->switchValueOutline;
-    struct OptionsScreen *optionsScreen = timeLimitMenu->optionsScreen;
+    OptionsScreen *optionsScreen = timeLimitMenu->optionsScreen;
 
     s16 baseXPos = optionsScreen->subMenuXPos;
     s16 language = timeLimitMenu->language;
@@ -2412,7 +2412,7 @@ static void Task_TimeLimitMenuCloseAnim(void)
 
 /** Button Config Menu **/
 
-static void CreateButtonConfigMenu(struct OptionsScreen *optionsScreen)
+static void CreateButtonConfigMenu(OptionsScreen *optionsScreen)
 {
     Task *t = TaskCreate(Task_ButtonConfigMenuOpenAnimWait, sizeof(struct ButtonConfigMenu), 0x2000, 4, NULL);
     struct ButtonConfigMenu *buttonConfigMenu = TASK_DATA(t);
@@ -2745,7 +2745,7 @@ static void Task_ButtonConfigMenuBButtonMain(void)
     }
 }
 
-static inline void CommitButtonConfig(struct ButtonConfigMenu *buttonConfigMenu, struct OptionsScreen *optionsScreen)
+static inline void CommitButtonConfig(struct ButtonConfigMenu *buttonConfigMenu, OptionsScreen *optionsScreen)
 {
     switch (buttonConfigMenu->aButtonAction) {
         case BUTTON_CONFIG_MENU_ACTION_JUMP:
@@ -2787,7 +2787,7 @@ static inline void CommitButtonConfig(struct ButtonConfigMenu *buttonConfigMenu,
 static void Task_ButtonConfigMenuRShoulderMain(void)
 {
     struct ButtonConfigMenu *buttonConfigMenu = TASK_DATA(gCurTask);
-    struct OptionsScreen *optionsScreen = buttonConfigMenu->optionsScreen;
+    OptionsScreen *optionsScreen = buttonConfigMenu->optionsScreen;
 
     ButtonConfigMenuRenderUI();
 
@@ -2818,7 +2818,7 @@ static void Task_ButtonConfigMenuRShoulderMain(void)
 static void ButtonConfigMenuStartOver(void)
 {
     struct ButtonConfigMenu *buttonConfigMenu = TASK_DATA(gCurTask);
-    struct OptionsScreen *optionsScreen = buttonConfigMenu->optionsScreen;
+    OptionsScreen *optionsScreen = buttonConfigMenu->optionsScreen;
     Sprite *buttonAction = buttonConfigMenu->buttonActions;
     const struct UNK_080D95E8 *actionsText = sButtonConfigActionsText[buttonConfigMenu->language];
     s16 i;
@@ -3052,7 +3052,7 @@ static void LanguageScreenHandleLanguageChanged(void)
     UpdateSpriteAnimation(headerFooter);
 }
 
-static void CreateDeleteScreen(struct OptionsScreen *optionsScreen)
+static void CreateDeleteScreen(OptionsScreen *optionsScreen)
 {
     Task *t = TaskCreate(Task_DeleteScreenFadeIn, sizeof(struct DeleteScreen), 0x2000, TASK_x0004, NULL);
     struct DeleteScreen *deleteScreen = TASK_DATA(t);
@@ -5278,7 +5278,7 @@ static void OptionsScreenTaskDestroyHandler(Task *optionsScreenTask)
 
 static void Task_OptionsScreenShow(void)
 {
-    struct OptionsScreen *optionsScreen = TASK_DATA(gCurTask);
+    OptionsScreen *optionsScreen = TASK_DATA(gCurTask);
 
     OptionsScreenInitRegisters(optionsScreen, OPTIONS_SCREEN_STATE_ACTIVE);
 
@@ -5287,14 +5287,14 @@ static void Task_OptionsScreenShow(void)
     gCurTask->main = Task_OptionScreenFadeIn;
 }
 
-static void SetupOptionScreenBackgroundsUI(struct OptionsScreen *optionsScreen)
+static void SetupOptionScreenBackgroundsUI(OptionsScreen *optionsScreen)
 {
     SetupOptionScreenBackgrounds(optionsScreen->background, optionsScreen->subMenuBackground);
 }
 
 static void Task_OptionScreenFadeIn(void)
 {
-    struct OptionsScreen *optionsScreen = TASK_DATA(gCurTask);
+    OptionsScreen *optionsScreen = TASK_DATA(gCurTask);
     ScreenFade *unk774 = &optionsScreen->unk774;
     OptionsScreenRenderUI();
 
@@ -5305,7 +5305,7 @@ static void Task_OptionScreenFadeIn(void)
 
 static void OptionsScreenOpenSelectedSubMenu(void)
 {
-    struct OptionsScreen *optionsScreen = TASK_DATA(gCurTask);
+    OptionsScreen *optionsScreen = TASK_DATA(gCurTask);
 
     switch (optionsScreen->menuCursor) {
         case OPTIONS_MENU_ITEM_PLAYER_DATA:
@@ -5334,7 +5334,7 @@ static void OptionsScreenOpenSelectedSubMenu(void)
 
 static void Task_OptionsScreenWaitForSubMenuExit(void)
 {
-    struct OptionsScreen *optionsScreen = TASK_DATA(gCurTask);
+    OptionsScreen *optionsScreen = TASK_DATA(gCurTask);
     if (optionsScreen->state < OPTIONS_SCREEN_STATE_SUB_MENU_SCREEN_OPEN) {
         OptionsScreenRenderUI();
     }
@@ -5349,7 +5349,7 @@ static void Task_OptionsScreenWaitForSubMenuExit(void)
 
 static void OptionsScreenShowLanguageScreen(void)
 {
-    struct OptionsScreen *optionsScreen = TASK_DATA(gCurTask);
+    OptionsScreen *optionsScreen = TASK_DATA(gCurTask);
     ScreenFade *fade = &optionsScreen->unk774;
 
     fade->window = 0;
@@ -5364,7 +5364,7 @@ static void OptionsScreenShowLanguageScreen(void)
 
 static void Task_OptionsScreenFadeOutToLanguageScreen(void)
 {
-    struct OptionsScreen *optionsScreen = TASK_DATA(gCurTask);
+    OptionsScreen *optionsScreen = TASK_DATA(gCurTask);
     ScreenFade *unk774 = &optionsScreen->unk774;
     OptionsScreenRenderUI();
 
@@ -5377,7 +5377,7 @@ static void Task_OptionsScreenFadeOutToLanguageScreen(void)
 
 static void Task_OptionsScreenFadeInFromLanguageScreen(void)
 {
-    struct OptionsScreen *optionsScreen = TASK_DATA(gCurTask);
+    OptionsScreen *optionsScreen = TASK_DATA(gCurTask);
     ScreenFade *unk774 = &optionsScreen->unk774;
     OptionsScreenRenderUI();
 
@@ -5390,7 +5390,7 @@ static void Task_OptionsScreenFadeInFromLanguageScreen(void)
 
 static void OptionsScreenShowSoundTestScreen(void)
 {
-    struct OptionsScreen *optionsScreen = TASK_DATA(gCurTask);
+    OptionsScreen *optionsScreen = TASK_DATA(gCurTask);
     ScreenFade *fade = &optionsScreen->unk774;
 
     fade->window = 0;
@@ -5405,7 +5405,7 @@ static void OptionsScreenShowSoundTestScreen(void)
 
 static void Task_OptionScreenFadeOutToSoundTest(void)
 {
-    struct OptionsScreen *optionsScreen = TASK_DATA(gCurTask);
+    OptionsScreen *optionsScreen = TASK_DATA(gCurTask);
     ScreenFade *unk774 = &optionsScreen->unk774;
     OptionsScreenRenderUI();
 
@@ -5418,7 +5418,7 @@ static void Task_OptionScreenFadeOutToSoundTest(void)
 
 static void Task_OptionsScreenFadeInFromSoundTest(void)
 {
-    struct OptionsScreen *optionsScreen = TASK_DATA(gCurTask);
+    OptionsScreen *optionsScreen = TASK_DATA(gCurTask);
     ScreenFade *unk774 = &optionsScreen->unk774;
     OptionsScreenRenderUI();
 
@@ -5431,7 +5431,7 @@ static void Task_OptionsScreenFadeInFromSoundTest(void)
 
 static void OptionsScreenShowDeleteScreen(void)
 {
-    struct OptionsScreen *optionsScreen = TASK_DATA(gCurTask);
+    OptionsScreen *optionsScreen = TASK_DATA(gCurTask);
     ScreenFade *fade = &optionsScreen->unk774;
     fade->window = 0;
     fade->flags = SCREEN_FADE_FLAG_LIGHTEN;
@@ -5445,7 +5445,7 @@ static void OptionsScreenShowDeleteScreen(void)
 
 static void Task_OptionsScreenFadeOutToDeleteScreen(void)
 {
-    struct OptionsScreen *optionsScreen = TASK_DATA(gCurTask);
+    OptionsScreen *optionsScreen = TASK_DATA(gCurTask);
     ScreenFade *unk774 = &optionsScreen->unk774;
     OptionsScreenRenderUI();
 
@@ -5458,7 +5458,7 @@ static void Task_OptionsScreenFadeOutToDeleteScreen(void)
 
 static void Task_OptionsScreenFadeInFromDeleteScreen(void)
 {
-    struct OptionsScreen *optionsScreen = TASK_DATA(gCurTask);
+    OptionsScreen *optionsScreen = TASK_DATA(gCurTask);
     ScreenFade *unk774 = &optionsScreen->unk774;
     OptionsScreenRenderUI();
 
@@ -5578,7 +5578,7 @@ static void Task_PlayerDataMenuFadeInFromMultiplayerRecordsScreen(void)
 
 static void OptionsScreenHandleExit(void)
 {
-    struct OptionsScreen *optionsScreen = TASK_DATA(gCurTask);
+    OptionsScreen *optionsScreen = TASK_DATA(gCurTask);
     ScreenFade *fade = &optionsScreen->unk774;
     fade->window = 0;
     fade->flags = SCREEN_FADE_FLAG_LIGHTEN;
@@ -5592,7 +5592,7 @@ static void OptionsScreenHandleExit(void)
 
 static void Task_OptionsScreenFadeOutAndExit(void)
 {
-    struct OptionsScreen *optionsScreen = TASK_DATA(gCurTask);
+    OptionsScreen *optionsScreen = TASK_DATA(gCurTask);
     ScreenFade *unk270 = &optionsScreen->unk774;
     if (!UpdateScreenFade(unk270)) {
         OptionsScreenRenderUI();
@@ -5629,7 +5629,7 @@ static void PlayerDataMenuRenderUI(void)
     DisplaySprite(menuItemOutline);
 }
 
-static void CreateDifficultyMenu(struct OptionsScreen *optionsScreen)
+static void CreateDifficultyMenu(OptionsScreen *optionsScreen)
 {
     Task *t = TaskCreate(Task_DifficultyMenuOpenAnimWait, sizeof(struct SwitchMenu), 0x2000, 4, NULL);
     struct SwitchMenu *difficultyMenu = TASK_DATA(t);
@@ -5662,7 +5662,7 @@ static void DifficultyMenuRenderUI(void)
     DisplaySprite(switchValueOutline);
 }
 
-static void CreateTimeLimitMenu(struct OptionsScreen *optionsScreen)
+static void CreateTimeLimitMenu(OptionsScreen *optionsScreen)
 {
     Task *t = TaskCreate(Task_TimeLimitMenuOpenAnimWait, sizeof(struct SwitchMenu), 0x2000, 4, 0);
     struct SwitchMenu *timeLimitMenu = TASK_DATA(t);
@@ -5744,7 +5744,7 @@ static void Task_ButtonConfigMenuHandleBButtonComplete(void)
     gCurTask->main = Task_ButtonConfigMenuRShoulderMain;
 }
 
-static void CreateEditLanguageScreen(struct OptionsScreen *optionScreen)
+static void CreateEditLanguageScreen(OptionsScreen *optionScreen)
 {
     Task *t = TaskCreate(Task_LanguageScreenFadeIn, sizeof(struct LanguageScreen), 0x2000, 4, NULL);
     struct LanguageScreen *languageScreen = TASK_DATA(t);

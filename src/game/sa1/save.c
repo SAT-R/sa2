@@ -16,7 +16,7 @@ struct SaveSectorData {
     /* 0x42C */ u32 checksum;
 };
 
-struct SaveGame gLoadedSaveGame = {};
+SaveGame gLoadedSaveGame = {};
 
 #define CalcChecksum(save)                                                                                                                 \
     ({                                                                                                                                     \

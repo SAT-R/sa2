@@ -64,7 +64,7 @@ typedef struct {
     u16 unk0;
     u8 unk2;
     u8 unk3;
-    struct MultiplayerScore mps;
+    MultiplayerScore mps;
 } SioMultiplayerScore;
 
 void Task_800E648(void);
@@ -215,16 +215,16 @@ void SA2_LABEL(sub_8081200)(void)
 // (66.97%) https://decomp.me/scratch/876Ux
 NONMATCH("asm/non_matching/game/sa1/stage/results_2__sub_800FD9C.inc", void sub_800FD9C(SioMultiplayerScore *data))
 {
-    struct MultiplayerScore sp00;
+    MultiplayerScore sp00;
     // s32 ip = 0;
     u32 i = 0;
     u32 r3;
     bool32 r6;
 
-    struct MultiplayerScore *inScore = &data->mps;
+    MultiplayerScore *inScore = &data->mps;
 
     for (i = 0; i < ARRAY_COUNT(LOADED_SAVE->multiplayerScores); i++) {
-        struct MultiplayerScore *score = &LOADED_SAVE->multiplayerScores[i];
+        MultiplayerScore *score = &LOADED_SAVE->multiplayerScores[i];
         r6 = TRUE;
         r3 = 0;
 

@@ -570,7 +570,7 @@ NONMATCH("asm/non_matching/game/sa1/ui/time_attack_record__sub_8061480.inc", voi
     }
 
     for (var_r7_2 = 0; var_r7_2 < 3; var_r7_2++) {
-        struct TimeRecords *records = &LOADED_SAVE->timeRecords;
+        TimeRecords *records = &LOADED_SAVE->timeRecords;
         strc58->overB.unkE = 1;
         sp30[0] = var_r7_2 + 0x21;
         strc58->overB.qUnkA = 0x2C;

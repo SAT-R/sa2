@@ -37,9 +37,9 @@ struct SaveSectorData {
     u8 multiplayerDraws;
 
     // timeRecords
-    struct TimeRecords timeRecords;
+    TimeRecords timeRecords;
 
-    struct MultiplayerScore multiplayerScores[NUM_MULTIPLAYER_SCORES];
+    MultiplayerScore multiplayerScores[NUM_MULTIPLAYER_SCORES];
 
     u32 id;
 
@@ -47,15 +47,15 @@ struct SaveSectorData {
     u32 checksum;
 };
 
-struct SaveGame *gLastWrittenSaveGame = NULL;
-struct SaveGame *gLoadedSaveGame = NULL;
+SaveGame *gLastWrittenSaveGame = NULL;
+SaveGame *gLoadedSaveGame = NULL;
 struct SaveSectorData *gSaveSectorDataBuffer = NULL;
 
 static s16 FindNewestSaveGameSector(void);
 static s16 FindOldestSaveGameSector(void);
 
-static bool16 UnpackSaveSectorData(struct SaveGame *gameState, struct SaveSectorData *save);
-static bool16 PackSaveSectorData(struct SaveSectorData *save, struct SaveGame *gameState);
+static bool16 UnpackSaveSectorData(SaveGame *gameState, struct SaveSectorData *save);
+static bool16 PackSaveSectorData(struct SaveSectorData *save, SaveGame *gameState);
 
 static bool16 ReadSaveSectorAndVerifyChecksum(struct SaveSectorData *save, s16 sectorNum);
 static u16 WriteToSaveSector(struct SaveSectorData *data, s16 sectorNum);
@@ -105,15 +105,15 @@ void InsertMultiplayerProfile(u32 playerId, u16 *name)
     s16 i, j;
 
     for (i = 0; i < 10; i++) {
-        struct MultiplayerScore *score = &gLoadedSaveGame->multiplayerScores[i];
+        MultiplayerScore *score = &gLoadedSaveGame->multiplayerScores[i];
         if (playerId == score->playerId && StringEquals(name, score->playerName, MAX_PLAYER_NAME_LENGTH)) {
-            struct MultiplayerScore scoreCopy;
-            memcpy(&scoreCopy, score, sizeof(struct MultiplayerScore));
+            MultiplayerScore scoreCopy;
+            memcpy(&scoreCopy, score, sizeof(MultiplayerScore));
 
             for (j = i; j > 0; j--) {
                 gLoadedSaveGame->multiplayerScores[j] = gLoadedSaveGame->multiplayerScores[j - 1];
             }
-            memcpy(&gLoadedSaveGame->multiplayerScores[0], &scoreCopy, sizeof(struct MultiplayerScore));
+            memcpy(&gLoadedSaveGame->multiplayerScores[0], &scoreCopy, sizeof(MultiplayerScore));
             return;
         }
     }
@@ -159,7 +159,7 @@ void RecordMultiplayerResult(u32 id, u16 *name, s16 result)
     s16 i;
 
     for (i = 0; i < NUM_MULTIPLAYER_SCORES; i++) {
-        struct MultiplayerScore *score = &gLoadedSaveGame->multiplayerScores[i];
+        MultiplayerScore *score = &gLoadedSaveGame->multiplayerScores[i];
         if (id == score->playerId && StringEquals(name, score->playerName, MAX_PLAYER_NAME_LENGTH)) {
             switch (result) {
                 case MULTIPLAYER_RESULT_WIN:
@@ -183,13 +183,13 @@ void RecordMultiplayerResult(u32 id, u16 *name, s16 result)
     }
 }
 
-static void GenerateNewSaveGame(struct SaveGame *gameState)
+static void GenerateNewSaveGame(SaveGame *gameState)
 {
     s16 i, *record;
-    struct MultiplayerScore *multiplayerScore;
+    MultiplayerScore *multiplayerScore;
     struct ButtonConfig *buttonConfig;
 
-    memset(gameState, 0, sizeof(struct SaveGame));
+    memset(gameState, 0, sizeof(SaveGame));
 
     gameState->id = 0;
     gameState->unlockedCharacters = CHARACTER_BIT(CHARACTER_SONIC);
@@ -240,7 +240,7 @@ static void GenerateNewSaveGame(struct SaveGame *gameState)
 static void InitSaveGameSectorData(struct SaveSectorData *save)
 {
     s16 i, *record;
-    struct MultiplayerScore *p2;
+    MultiplayerScore *p2;
 
     memset(save, 0, sizeof(struct SaveSectorData));
 
@@ -284,7 +284,7 @@ static s16 TryWriteSaveGame(void)
 {
     s16 sectorToWrite, flashError;
 
-    struct SaveGame *lastWrittenGameState, *gameState;
+    SaveGame *lastWrittenGameState, *gameState;
     struct SaveSectorData *save;
 
     gameState = gLoadedSaveGame;
@@ -296,7 +296,7 @@ static s16 TryWriteSaveGame(void)
     }
 
     // Keep a copy of the last game state
-    memcpy(lastWrittenGameState, gameState, sizeof(struct SaveGame));
+    memcpy(lastWrittenGameState, gameState, sizeof(SaveGame));
     PackSaveSectorData(save, lastWrittenGameState);
 
     // Only write if we actually have game flash
@@ -322,7 +322,7 @@ static s16 TryWriteSaveGame(void)
     return FALSE;
 }
 
-static bool16 PackSaveSectorData(struct SaveSectorData *save, struct SaveGame *gameState)
+static bool16 PackSaveSectorData(struct SaveSectorData *save, SaveGame *gameState)
 {
     s16 i;
     u32 checksum, version;
@@ -538,7 +538,7 @@ static bool16 TryLoadLatestSaveGame(void)
 {
     s16 sectorNum, i, successfulRead;
 
-    struct SaveGame *lastSavedData, *gameState;
+    SaveGame *lastSavedData, *gameState;
     struct SaveSectorData *save;
 
     gameState = gLoadedSaveGame;
@@ -548,7 +548,7 @@ static bool16 TryLoadLatestSaveGame(void)
     i = 0;
 
     // Keep a copy of the last game state
-    memcpy(lastSavedData, gameState, sizeof(struct SaveGame));
+    memcpy(lastSavedData, gameState, sizeof(SaveGame));
 
     // Only read if we actually have game flash
     if (!(gFlags & FLAGS_NO_FLASH_MEMORY)) {
@@ -576,7 +576,7 @@ static bool16 TryLoadLatestSaveGame(void)
 
         if (successfulRead) {
             UnpackSaveSectorData(gameState, save);
-            memcpy(lastSavedData, gameState, sizeof(struct SaveGame));
+            memcpy(lastSavedData, gameState, sizeof(SaveGame));
             return TRUE;
         }
     }
@@ -630,11 +630,11 @@ static s16 FindNewestSaveGameSector(void)
     return bestSector;
 }
 
-static bool16 UnpackSaveSectorData(struct SaveGame *gameState, struct SaveSectorData *save)
+static bool16 UnpackSaveSectorData(SaveGame *gameState, struct SaveSectorData *save)
 {
     s16 i;
 
-    memset(gameState, 0, sizeof(struct SaveGame));
+    memset(gameState, 0, sizeof(SaveGame));
     memcpy(gameState->playerName, save->playerName, sizeof(save->playerName));
 
     gameState->id = save->unk8;
@@ -760,8 +760,8 @@ static s16 CreateAndTryWriteNewSaveGame(void)
     s16 i;
     u16 flashError;
 
-    struct SaveGame *gameState = gLoadedSaveGame;
-    struct SaveGame *lastWrittenGameState = gLastWrittenSaveGame;
+    SaveGame *gameState = gLoadedSaveGame;
+    SaveGame *lastWrittenGameState = gLastWrittenSaveGame;
     struct SaveSectorData *save = gSaveSectorDataBuffer;
 
     u8 language = gameState->language;
@@ -772,7 +772,7 @@ static s16 CreateAndTryWriteNewSaveGame(void)
     gameState->language = language;
     gameState->score = score;
 
-    memcpy(lastWrittenGameState, gameState, sizeof(struct SaveGame));
+    memcpy(lastWrittenGameState, gameState, sizeof(SaveGame));
 
     if ((gFlags & FLAGS_NO_FLASH_MEMORY)) {
         return 0;
@@ -836,7 +836,7 @@ static u16 EraseSaveSector(s16 sectorNum)
     return result;
 }
 
-static void GenerateCompletedSaveGame(struct SaveGame *gameState)
+static void GenerateCompletedSaveGame(SaveGame *gameState)
 {
     s16 i;
 
@@ -871,8 +871,8 @@ static void GenerateCompletedSaveGame(struct SaveGame *gameState)
 
 void SaveInit(void)
 {
-    gLoadedSaveGame = EwramMalloc(sizeof(struct SaveGame));
-    gLastWrittenSaveGame = EwramMalloc(sizeof(struct SaveGame));
+    gLoadedSaveGame = EwramMalloc(sizeof(SaveGame));
+    gLastWrittenSaveGame = EwramMalloc(sizeof(SaveGame));
     gSaveSectorDataBuffer = EwramMalloc(sizeof(struct SaveSectorData));
 
     // Why not just generate for 1 and copy...
@@ -929,7 +929,7 @@ static bool16 HasChangesToSave(void)
     u16 *pSaved = (u16 *)gLastWrittenSaveGame;
 
     s16 i = 0;
-    u16 size = sizeof(struct SaveGame) / sizeof(u16);
+    u16 size = sizeof(SaveGame) / sizeof(u16);
 
     do {
         if (*pCurrent == *pSaved) {
