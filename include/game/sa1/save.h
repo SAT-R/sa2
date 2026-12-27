@@ -17,9 +17,9 @@
 typedef u8 PlayerNameChar;
 typedef u32 TimeRecord;
 
-TimeRecords {
+typedef struct {
     TimeRecord table[NUM_CHARACTERS][NUM_LEVEL_IDS][TIME_RECORDS_PER_COURSE];
-};
+} TimeRecords;
 
 // This is split off because of some code accessing the data as an array.
 // Modern compilers don't like that (for good reason!)
@@ -37,10 +37,10 @@ typedef union {
     u8 raw[sizeof(MultiplayerScoreDataSplit)];
 } MultiplayerScoreData;
 
-MultiplayerScore {
+typedef struct {
     u32 playerId;
     MultiplayerScoreData data;
-};
+} MultiplayerScore;
 
 #define NUM_TIME_RECORD_ROWS (NUM_TIME_ATTACK_ZONES * ACTS_PER_ZONE * NUM_CHARACTERS * TIME_RECORDS_PER_COURSE)
 
